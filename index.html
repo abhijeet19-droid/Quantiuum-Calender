@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantinuum | 12-Month Content & Event Workspace (2026–2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #f1f5f9; }
+    .glass { background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .card-hover { transition: all 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); border-color: rgba(99, 102, 241, 0.45); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Onboarding / Profile Modal -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass max-w-md w-full rounded-2xl p-6 shadow-2xl border border-indigo-500/30">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-extrabold text-slate-950 text-lg">Q</div>
+        <div>
+          <h2 class="text-lg font-bold text-white">Quantinuum Team Workspace</h2>
+          <p class="text-xs text-slate-400">KJSIM Business Analytics Committee • 2026–2027</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300 mb-4">Enter your name and select your official vertical so your edits and deliverables are tagged automatically across the committee.</p>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Your Name</label>
+          <input id="memberNameInput" type="text" placeholder="e.g., Abhijeet, Anushree, Arnav..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Select Your Vertical</label>
+          <div class="grid grid-cols-1 gap-2" id="verticalRadioGroup">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-700 cursor-pointer hover:border-cyan-400/60">
+              <input type="radio" name="memberVertical" value="Social Media & Creative" class="accent-cyan-400" checked>
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              <span class="text-sm font-medium text-slate-100">Social Media & Creative</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-700 cursor-pointer hover:border-amber-400/60">
+              <input type="radio" name="memberVertical" value="Events & Outreach" class="accent-amber-400">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="text-sm font-medium text-slate-100">Events & Outreach</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-700 cursor-pointer hover:border-emerald-400/60">
+              <input type="radio" name="memberVertical" value="Editorial" class="accent-emerald-400">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="text-sm font-medium text-slate-100">Editorial</span>
+            </label>
+          </div>
+        </div>
+        <button id="saveProfileBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-slate-950 font-bold text-sm shadow-lg transition">
+          Enter Live Calendar Workspace →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Deliverable Modal -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-slate-700 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="itemModalTitle" class="text-lg font-bold text-white">Add Calendar Deliverable</h3>
+        <button id="closeItemModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="itemForm" class="space-y-3.5">
+        <input type="hidden" id="itemId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Month</label>
+            <select id="itemMonth" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="Dec 2026">Dec 2026</option>
+              <option value="Jan 2027">Jan 2027</option>
+              <option value="Feb 2027">Feb 2027</option>
+              <option value="Mar 2027">Mar 2027</option>
+              <option value="Apr 2027">Apr 2027</option>
+              <option value="May 2027">May 2027</option>
+              <option value="Jun 2027">Jun 2027</option>
+              <option value="Jul 2027">Jul 2027</option>
+              <option value="Aug 2027">Aug 2027</option>
+              <option value="Sep 2027">Sep 2027</option>
+              <option value="Oct 2027">Oct 2027</option>
+              <option value="Nov 2027">Nov 2027</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Target Date</label>
+            <input id="itemDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Event / Post Title & Hook</label>
+          <input id="itemTitle" type="text" required placeholder="e.g., Guest Lecture Speaker Reveal / QuantHack Python Scraping" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Series / Pillar</label>
+            <select id="itemPillar" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="Flagship Event">Flagship Event</option>
+              <option value="QuantAffairs">QuantAffairs</option>
+              <option value="QuantHack">QuantHack</option>
+              <option value="QuantScript">QuantScript</option>
+              <option value="Quantmeme">Quantmeme</option>
+              <option value="Event Campaign">Event Campaign</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Deliverable Format</label>
+            <select id="itemFormat" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="Instagram Reel">Instagram Reel</option>
+              <option value="Carousel (5-7 Slides)">Carousel (5-7 Slides)</option>
+              <option value="Static Poster / Graphic">Static Poster / Graphic</option>
+              <option value="Live Campus Event">Live Campus Event</option>
+              <option value="Virtual Session / Webinar">Virtual Session / Webinar</option>
+              <option value="Article / Toolkit PDF">Article / Toolkit PDF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Lead Vertical</label>
+            <select id="itemVertical" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="Social Media & Creative">Social Media & Creative</option>
+              <option value="Events & Outreach">Events & Outreach</option>
+              <option value="Editorial">Editorial</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Workflow Status</label>
+            <select id="itemStatus" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none">
+              <option value="Ideation">Ideation</option>
+              <option value="Scripting">Scripting</option>
+              <option value="Canva/Edit">Canva/Edit</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Published">Published</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Notes / Caption Angle / Logistics Details</label>
+          <textarea id="itemNotes" rows="2" placeholder="Add brief notes, speaker details, or caption hook..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="deleteItemBtn" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-semibold">Delete Item</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="cancelItemBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold shadow-md">Save to Calendar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass max-w-md w-full rounded-2xl p-6 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-white">Invite Quantinuum Team</h3>
+        <button id="closeShareModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3">Share this live workspace link with <strong>Social Media & Creative</strong>, <strong>Events & Outreach</strong>, and <strong>Editorial</strong> members. Any edits sync automatically in real time.</p>
+      <div class="flex gap-2 mb-4">
+        <input id="shareUrlInput" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200" />
+        <button id="copyUrlBtn" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold shrink-0">Copy Link</button>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 mb-4">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">WhatsApp Group Message</span>
+          <button id="copyWaBtn" class="text-[11px] font-semibold text-cyan-400 hover:underline">Copy Text</button>
+        </div>
+        <p id="waMessageText" class="text-xs text-slate-300 leading-relaxed"></p>
+      </div>
+      <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
+        <strong>Hosting Tip:</strong> After deploying to GitHub Pages or Netlify, add your live domain under <em>Firebase Console → Authentication → Settings → Authorized domains</em> so team sync stays active.
+      </p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 flex items-center justify-center font-black text-slate-950 text-base shadow-lg shadow-indigo-500/20">Q</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Quantinuum Calendar</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Connecting...
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">KJSIM Business Analytics Committee • Dec 2026 – Nov 2027</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="editProfileBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">
+          <span id="activeVerticalDot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span id="activeMemberLabel" class="font-medium">Set Member</span>
+        </button>
+        <button id="openShareBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          Share / Invite
+        </button>
+        <button id="openAddBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold shadow-md transition">
+          + Add Item
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI & Vertical Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="glass rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Planned</p>
+        <p id="statTotal" class="text-2xl font-extrabold text-white mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">12-month deliverables</p>
+      </div>
+      <div class="glass rounded-2xl p-4 border-l-4 border-l-cyan-400">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Social Media & Creative</p>
+        <p id="statSocial" class="text-2xl font-extrabold text-white mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Reels, Carousels & Posters</p>
+      </div>
+      <div class="glass rounded-2xl p-4 border-l-4 border-l-amber-400">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Events & Outreach</p>
+        <p id="statEvents" class="text-2xl font-extrabold text-white mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Guest Lectures & Quantiz</p>
+      </div>
+      <div class="glass rounded-2xl p-4 border-l-4 border-l-emerald-400">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Editorial</p>
+        <p id="statEditorial" class="text-2xl font-extrabold text-white mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">QuantAffairs & Toolkits</p>
+      </div>
+      <div class="glass rounded-2xl p-4 col-span-2 lg:col-span-1">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Published / Ready</p>
+        <p id="statDone" class="text-2xl font-extrabold text-white mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Scheduled or Live</p>
+      </div>
+    </section>
+
+    <!-- View Switcher & Filters -->
+    <section class="glass rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800 w-fit">
+        <button data-view="macro" class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-white">12-Month Grid</button>
+        <button data-view="table" class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Master Table</button>
+        <button data-view="kanban" class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Kanban Board</button>
+        <button data-view="playbooks" class="view-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Cadence & Countdown</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filterVertical" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none">
+          <option value="ALL">All 3 Verticals</option>
+          <option value="Social Media & Creative">Social Media & Creative</option>
+          <option value="Events & Outreach">Events & Outreach</option>
+          <option value="Editorial">Editorial</option>
+        </select>
+
+        <select id="filterPillar" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none">
+          <option value="ALL">All Series & Events</option>
+          <option value="Flagship Event">Flagship Event</option>
+          <option value="QuantAffairs">QuantAffairs</option>
+          <option value="QuantHack">QuantHack</option>
+          <option value="QuantScript">QuantScript</option>
+          <option value="Quantmeme">Quantmeme</option>
+          <option value="Event Campaign">Event Campaign</option>
+        </select>
+
+        <input id="searchInput" type="text" placeholder="Search topic, month, or owner..." class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-48 sm:w-56" />
+      </div>
+    </section>
+
+    <!-- VIEW 1: 12-Month Macro Calendar Grid -->
+    <section id="view-macro" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+    <!-- VIEW 2: Master Execution Table -->
+    <section id="view-table" class="hidden glass rounded-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white">Master Deliverable Execution Log</h2>
+          <p class="text-xs text-slate-400">Click status dropdowns to update workflow progress live across the committee</p>
+        </div>
+        <button id="exportCsvBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">Export CSV</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/50">
+              <th class="py-3 px-4">Month / Date</th>
+              <th class="py-3 px-4">Title & Notes</th>
+              <th class="py-3 px-4">Series</th>
+              <th class="py-3 px-4">Format</th>
+              <th class="py-3 px-4">Vertical</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Updated By</th>
+              <th class="py-3 px-4 text-right">Edit</th>
+            </tr>
+          </thead>
+          <tbody id="masterTableBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Kanban Workflow Board -->
+    <section id="view-kanban" class="hidden grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4"></section>
+
+    <!-- VIEW 4: Weekly Cadence & 4-Week Countdown Playbooks -->
+    <section id="view-playbooks" class="hidden space-y-6">
+      <div class="glass rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Standard Weekly Execution Rhythm</h2>
+            <p class="text-xs text-slate-400">Switch between regular academic weeks and mid-term/end-term exam buffers</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="cadenceRegularBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-500 text-white">Regular Week (4x/wk)</button>
+            <button id="cadenceExamBtn" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Exam Buffer (2x/wk)</button>
+          </div>
+        </div>
+        <div id="cadenceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="glass rounded-2xl p-5">
+        <h2 class="text-base font-bold text-white mb-1">4-Week Flagship Event Countdown Blueprint</h2>
+        <p class="text-xs text-slate-400 mb-4">Standard rollout checklist for Guest Lectures, Workshops, and Quantiz</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300">T-21 Days • Week 1</span>
+            <h3 class="text-sm font-bold text-white mt-2">Awareness & Teaser</h3>
+            <p class="text-xs text-slate-400 mt-1">Drop 15-sec theme teaser reel (Social Media & Creative) + open registration form (Events & Outreach).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/20 text-cyan-300">T-14 Days • Week 2</span>
+            <h3 class="text-sm font-bold text-white mt-2">Authority & Speaker Reveal</h3>
+            <p class="text-xs text-slate-400 mt-1">Publish official speaker/judge poster, problem statement brief (Editorial), and sponsor tags.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300">T-7 Days • Week 3</span>
+            <h3 class="text-sm font-bold text-white mt-2">Urgency & Final Push</h3>
+            <p class="text-xs text-slate-400 mt-1">Post "Why Attend" reel, interactive Instagram Story polls, and 48-hour closing countdown graphics.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300">T-0 to T+2 • Live & Recap</span>
+            <h3 class="text-sm font-bold text-white mt-2">Execution & Recap Reel</h3>
+            <p class="text-xs text-slate-400 mt-1">Live Instagram Stories during session, followed within 48 hrs by recap reel & key takeaways summary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Firebase SDK + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // Your Firebase Configuration (Quantinuum-Calender)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCahyf3znCoI8RATi9A40Lx8oJB0eAw1as",
+      authDomain: "quantinuum-calender-51501.firebaseapp.com",
+      projectId: "quantinuum-calender-51501",
+      storageBucket: "quantinuum-calender-51501.firebasestorage.app",
+      messagingSenderId: "168493757210",
+      appId: "1:168493757210:web:6e5439f617c57da01a32a3",
+      measurementId: "G-8N5FZY9BNS"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const COLLECTION_NAME = "quantinuum_calendar_2026_27";
+
+    const MONTHS_META = [
+      { month: "Dec 2026", phase: "Trimester 2 / Holiday Break", theme: "Guest Lecture & Year-End Recaps" },
+      { month: "Jan 2027", phase: "Trimester 3 Start", theme: "Macro Policy & SQL Foundations" },
+      { month: "Feb 2027", phase: "Trimester 3 Mid-Terms", theme: "Union Budget 2027 Live Analytics" },
+      { month: "Mar 2027", phase: "Trimester 3 End-Terms", theme: "Exam Buffer & Alumni Fireside" },
+      { month: "Apr 2027", phase: "Summer Internship (SIP) Start", theme: "SIP Analytics Survival Toolkit" },
+      { month: "May 2027", phase: "Summer Internship Peak", theme: "BI Dashboards & Mid-SIP AMA" },
+      { month: "Jun 2027", phase: "Junior Batch Onboarding", theme: "Committee Showcase & Orientation" },
+      { month: "Jul 2027", phase: "Trimester 1 / 4 Kickoff", theme: "Recruitment Drive & Bootcamp" },
+      { month: "Aug 2027", phase: "Trimester 1 / 4 Mid-Terms", theme: "Case Strategy & Quantiz Teasers" },
+      { month: "Sep 2027", phase: "Trimester 1 / 4 End-Terms", theme: "Quantiz Flagship Competition" },
+      { month: "Oct 2027", phase: "Trimester 2 / 5 Start", theme: "Winners Showcase & Industry Talk" },
+      { month: "Nov 2027", phase: "Trimester 2 / 5 Mid-Terms", theme: "Applied ML & Automation Sprint" }
+    ];
+
+    const SEED_ITEMS = [
+      { id: "seed_01", month: "Dec 2026", date: "2026-12-03", title: "Guest Lecture Speaker Reveal & Registration Launch", pillar: "Event Campaign", format: "Static Poster / Graphic", vertical: "Social Media & Creative", status: "Scheduled", notes: "T-7 countdown poster + registration link in bio", updatedBy: "Abhijeet (Social Media & Creative)" },
+      { id: "seed_02", month: "Dec 2026", date: "2026-12-10", title: "Quantinuum Industry Guest Lecture", pillar: "Flagship Event", format: "Live Campus Event", vertical: "Events & Outreach", status: "Scheduled", notes: "Auditorium logistics, speaker hospitality & live Q&A", updatedBy: "Core Team (Events & Outreach)" },
+      { id: "seed_03", month: "Dec 2026", date: "2026-12-14", title: "QuantHack: Scrape Any Web Table in 3 Lines of Python", pillar: "QuantHack", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Canva/Edit", notes: "Google Colab pd.read_html() two-part reel", updatedBy: "Abhijeet (Social Media & Creative)" },
+      { id: "seed_04", month: "Jan 2027", date: "2027-01-11", title: "QuantAffairs: Pre-Budget Economic Indicators Breakdown", pillar: "QuantAffairs", format: "Carousel (5-7 Slides)", vertical: "Editorial", status: "Ideation", notes: "GDP, inflation & capex trends ahead of Feb 1 Budget", updatedBy: "Editorial Team" },
+      { id: "seed_05", month: "Jan 2027", date: "2027-01-20", title: "QuantScript: SQL Window Functions Cheat Sheet", pillar: "QuantScript", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Ideation", notes: "RANK vs DENSE_RANK vs ROW_NUMBER in 40 seconds", updatedBy: "Social Media & Creative" },
+      { id: "seed_06", month: "Feb 2027", date: "2027-02-02", title: "Union Budget 2027 Rapid Data Breakdown", pillar: "QuantAffairs", format: "Carousel (5-7 Slides)", vertical: "Editorial", status: "Ideation", notes: "Sectoral allocation charts within 24 hours of Budget", updatedBy: "Editorial Team" },
+      { id: "seed_07", month: "Feb 2027", date: "2027-02-12", title: "Live Budget & Market Analytics Panel", pillar: "Flagship Event", format: "Live Campus Event", vertical: "Events & Outreach", status: "Ideation", notes: "Faculty + industry panel discussion at KJSIM", updatedBy: "Events & Outreach" },
+      { id: "seed_08", month: "Mar 2027", date: "2027-03-14", title: "Pi Day Visual Analytics Reel + Alumni Fireside Chat", pillar: "QuantScript", format: "Virtual Session / Webinar", vertical: "Events & Outreach", status: "Ideation", notes: "Low-bandwidth exam buffer format", updatedBy: "Events & Outreach" },
+      { id: "seed_09", month: "Apr 2027", date: "2027-04-05", title: "SIP Survival Toolkit: Excel, SQL & Deck Templates", pillar: "QuantAffairs", format: "Article / Toolkit PDF", vertical: "Editorial", status: "Ideation", notes: "Curated handbook for summer interns across BFSI & Consulting", updatedBy: "Editorial Team" },
+      { id: "seed_10", month: "Apr 2027", date: "2027-04-18", title: "QuantHack: INDEX-MATCH & Dynamic Pivot Shortcuts", pillar: "QuantHack", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Ideation", notes: "Fast corporate Excel workflows for SIP", updatedBy: "Social Media & Creative" },
+      { id: "seed_11", month: "May 2027", date: "2027-05-15", title: "Mid-SIP Troubleshooting AMA & Tableau Formatting Reel", pillar: "QuantHack", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Ideation", notes: "Clean dashboard layout tips + live Instagram Q&A", updatedBy: "Social Media & Creative" },
+      { id: "seed_12", month: "Jun 2027", date: "2027-06-22", title: "Incoming MBA Batch Orientation & Quantinuum Showreel", pillar: "Event Campaign", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Ideation", notes: "Highlight reel of Quantiz & committee culture", updatedBy: "Social Media & Creative" },
+      { id: "seed_13", month: "Jul 2027", date: "2027-07-10", title: "Quantinuum Junior Committee Recruitment Drive", pillar: "Flagship Event", format: "Live Campus Event", vertical: "Events & Outreach", status: "Ideation", notes: "Tasks & interviews for Social Media, Events & Editorial", updatedBy: "Events & Outreach" },
+      { id: "seed_14", month: "Jul 2027", date: "2027-07-24", title: "Intro to Analytics Bootcamp (Excel + Python)", pillar: "Flagship Event", format: "Live Campus Event", vertical: "Events & Outreach", status: "Ideation", notes: "Hands-on foundation workshop for incoming batch", updatedBy: "Events & Outreach" },
+      { id: "seed_15", month: "Aug 2027", date: "2027-08-18", title: "Quantiz 2027 Theme Reveal & Teaser Campaign", pillar: "Event Campaign", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Ideation", notes: "T-21 teaser drop + Unstop registration launch", updatedBy: "Social Media & Creative" },
+      { id: "seed_16", month: "Sep 2027", date: "2027-09-12", title: "Quantiz 2027 — Flagship Analytics Competition", pillar: "Flagship Event", format: "Live Campus Event", vertical: "Events & Outreach", status: "Ideation", notes: "National case & dataset competition + finale judging", updatedBy: "Events & Outreach" },
+      { id: "seed_17", month: "Sep 2027", date: "2027-09-14", title: "Quantiz Case Problem Statement & Dataset Brief", pillar: "QuantAffairs", format: "Article / Toolkit PDF", vertical: "Editorial", status: "Ideation", notes: "Case dossier & evaluation rubric authored by Editorial", updatedBy: "Editorial Team" },
+      { id: "seed_18", month: "Oct 2027", date: "2027-10-08", title: "QuantAffairs: Winning Quantiz Solution Breakdown", pillar: "QuantAffairs", format: "Carousel (5-7 Slides)", vertical: "Editorial", status: "Ideation", notes: "Key modeling insights from national finalists", updatedBy: "Editorial Team" },
+      { id: "seed_19", month: "Nov 2027", date: "2027-11-11", title: "QuantScript: Python Pandas Automation + Quantmeme Drop", pillar: "Quantmeme", format: "Instagram Reel", vertical: "Social Media & Creative", status: "Ideation", notes: "End-of-trimester analytics humor + automation tip", updatedBy: "Social Media & Creative" }
+    ];
+
+    // State
+    let items = [];
+    let currentView = "macro";
+    let cadenceMode = "regular";
+    let memberProfile = JSON.parse(localStorage.getItem("quantinuum_member") || "null");
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+
+    function verticalStyle(v) {
+      if (v === "Social Media & Creative") return { badge: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30", dot: "bg-cyan-400" };
+      if (v === "Events & Outreach") return { badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", dot: "bg-amber-400" };
+      return { badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", dot: "bg-emerald-400" };
+    }
+
+    function statusStyle(s) {
+      const map = {
+        "Ideation": "bg-slate-800 text-slate-300 border-slate-700",
+        "Scripting": "bg-purple-500/15 text-purple-300 border-purple-500/30",
+        "Canva/Edit": "bg-amber-500/15 text-amber-300 border-amber-500/30",
+        "Scheduled": "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+        "Published": "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+      };
+      return map[s] || map["Ideation"];
+    }
+
+    // Profile Setup
+    function updateProfileUI() {
+      if (memberProfile && memberProfile.name) {
+        $("activeMemberLabel").textContent = `${memberProfile.name} • ${memberProfile.vertical}`;
+        const st = verticalStyle(memberProfile.vertical);
+        $("activeVerticalDot").className = `w-2 h-2 rounded-full ${st.dot}`;
+      } else {
+        $("profileModal").classList.remove("hidden");
+        $("profileModal").classList.add("flex");
+      }
+    }
+
+    $("saveProfileBtn").addEventListener("click", () => {
+      const name = $("memberNameInput").value.trim() || "Committee Member";
+      const vertical = document.querySelector('input[name="memberVertical"]:checked').value;
+      memberProfile = { name, vertical };
+      localStorage.setItem("quantinuum_member", JSON.stringify(memberProfile));
+      $("profileModal").classList.add("hidden");
+      $("profileModal").classList.remove("flex");
+      updateProfileUI();
+    });
+
+    $("editProfileBtn").addEventListener("click", () => {
+      if (memberProfile) {
+        $("memberNameInput").value = memberProfile.name;
+        const radio = document.querySelector(`input[name="memberVertical"][value="${memberProfile.vertical}"]`);
+        if (radio) radio.checked = true;
+      }
+      $("profileModal").classList.remove("hidden");
+      $("profileModal").classList.add("flex");
+    });
+
+    // Firebase Auth & Real-Time Firestore Listener
+    async function initRealtimeSync() {
+      try {
+        await signInAnonymously(auth);
+      } catch (err) {
+        console.warn("Auth warning:", err.message);
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        const colRef = collection(db, COLLECTION_NAME);
+        onSnapshot(colRef, async (snapshot) => {
+          $("syncBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Sync • Firebase`;
+          $("syncBadge").className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+
+          if (snapshot.empty && !localStorage.getItem("quantinuum_seeded_v1")) {
+            localStorage.setItem("quantinuum_seeded_v1", "true");
+            for (const item of SEED_ITEMS) {
+              await setDoc(doc(db, COLLECTION_NAME, item.id), item);
+            }
+            return;
+          }
+
+          items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          items.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+          localStorage.setItem("quantinuum_backup_items", JSON.stringify(items));
+          renderAll();
+        }, (error) => {
+          console.error("Firestore sync error:", error);
+          $("syncBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode (Check Domain/Rules)`;
+          $("syncBadge").className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+          items = JSON.parse(localStorage.getItem("quantinuum_backup_items") || "null") || [...SEED_ITEMS];
+          renderAll();
+        });
+      });
+    }
+
+    // Filtering
+    function getFilteredItems() {
+      const vFilter = $("filterVertical").value;
+      const pFilter = $("filterPillar").value;
+      const q = $("searchInput").value.trim().toLowerCase();
+
+      return items.filter(item => {
+        if (vFilter !== "ALL" && item.vertical !== vFilter) return false;
+        if (pFilter !== "ALL" && item.pillar !== pFilter) return false;
+        if (q) {
+          const hay = `${item.title} ${item.month} ${item.vertical} ${item.pillar} ${item.notes || ""} ${item.updatedBy || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Render Stats
+    function renderStats() {
+      $("statTotal").textContent = items.length;
+      $("statSocial").textContent = items.filter(i => i.vertical === "Social Media & Creative").length;
+      $("statEvents").textContent = items.filter(i => i.vertical === "Events & Outreach").length;
+      $("statEditorial").textContent = items.filter(i => i.vertical === "Editorial").length;
+      $("statDone").textContent = items.filter(i => i.status === "Scheduled" || i.status === "Published").length;
+    }
+
+    // Render 12-Month Grid
+    function renderMacroGrid(filtered) {
+      const container = $("view-macro");
+      container.innerHTML = MONTHS_META.map(m => {
+        const monthItems = filtered.filter(i => i.month === m.month);
+        const cardsHtml = monthItems.length
+          ? monthItems.map(item => {
+              const vs = verticalStyle(item.vertical);
+              return `
+                <div data-edit-id="${item.id}" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 cursor-pointer transition group">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${vs.badge}">${item.vertical}</span>
+                    <span class="text-[10px] font-medium text-slate-400">${item.date ? item.date.slice(5) : ""}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-100 group-hover:text-white leading-snug">${item.title}</p>
+                  <div class="flex items-center justify-between mt-2">
+                    <span class="text-[10px] text-slate-400">${item.pillar} • ${item.format}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusStyle(item.status)}">${item.status}</span>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No matching deliverables</div>`;
+
+        return `
+          <div class="glass rounded-2xl p-4 flex flex-col justify-between card-hover">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-extrabold text-white">${m.month}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300">${monthItems.length}</span>
+                  </div>
+                  <p class="text-[11px] font-medium text-cyan-400 mt-0.5">${m.phase}</p>
+                  <p class="text-[11px] text-slate-400">${m.theme}</p>
+                </div>
+                <button data-add-month="${m.month}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-500 text-slate-200 hover:text-white text-[11px] font-bold transition">+ Add</button>
+              </div>
+              <div class="space-y-2.5">${cardsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Render Master Table
+    function renderMasterTable(filtered) {
+      const tbody = $("masterTableBody");
+      tbody.innerHTML = filtered.map(item => {
+        const vs = verticalStyle(item.vertical);
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-bold text-slate-200">${item.month}</div>
+              <div class="text-[11px] text-slate-400">${item.date || ""}</div>
+            </td>
+            <td class="py-3 px-4 max-w-xs">
+              <div class="font-semibold text-white">${item.title}</div>
+              <div class="text-[11px] text-slate-400 truncate">${item.notes || ""}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-300 font-medium">${item.pillar}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-400">${item.format}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold border ${vs.badge}">${item.vertical}</span>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <select data-status-id="${item.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-slate-950 focus:outline-none ${statusStyle(item.status)}">
+                ${["Ideation", "Scripting", "Canva/Edit", "Scheduled", "Published"].map(st => `<option value="${st}" ${item.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-[11px] text-slate-400">${item.updatedBy || "Committee"}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <button data-edit-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Render Kanban
+    function renderKanban(filtered) {
+      const stages = ["Ideation", "Scripting", "Canva/Edit", "Scheduled", "Published"];
+      $("view-kanban").innerHTML = stages.map(stage => {
+        const stageItems = filtered.filter(i => i.status === stage);
+        return `
+          <div class="glass rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <span class="text-xs font-extrabold text-white">${stage}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">${stageItems.length}</span>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${stageItems.map(item => {
+                const vs = verticalStyle(item.vertical);
+                return `
+                  <div data-edit-id="${item.id}" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 cursor-pointer transition">
+                    <div class="flex items-center justify-between gap-1 mb-1.5">
+                      <span class="px-2 py-0.5 rounded text-[9px] font-bold border ${vs.badge}">${item.vertical.split(" ")[0]}</span>
+                      <span class="text-[10px] text-slate-400">${item.month}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-100 leading-snug">${item.title}</p>
+                    <p class="text-[10px] text-slate-400 mt-1.5">${item.pillar} • ${item.format}</p>
+                  </div>
+                `;
+              }).join("") || `<p class="text-[11px] text-slate-500 text-center py-6">Empty</p>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Render Weekly Cadence
+    function renderCadence() {
+      const regularSlots = [
+        { day: "Monday", series: "QuantAffairs", format: "5–7 Slide Carousel", owner: "Editorial + Social Media & Creative", desc: "Business analytics news, Union Budget insights, or quick-commerce case breakdowns." },
+        { day: "Wednesday", series: "QuantHack / QuantScript", format: "30–45s Screen-Record Reel", owner: "Social Media & Creative", desc: "Python (Pandas), SQL window functions, Excel What-If, or Tableau Public shortcuts." },
+        { day: "Friday", series: "Quantmeme", format: "Single Graphic / 7s Reel", owner: "Social Media & Creative", desc: "Relatable MBA analytics, Excel crash, and dashboard revision humor for reach." },
+        { day: "Weekend", series: "Event / Campus Spotlight", format: "Poster / Story Poll / Recap", owner: "Events & Outreach", desc: "Guest lecture speaker reveals, registration countdowns, and live event recaps." }
+      ];
+      const examSlots = [
+        { day: "Wednesday", series: "Pre-Batched QuantHack / Script", format: "Scheduled 30s Reel", owner: "Social Media & Creative", desc: "Pre-recorded evergreen technical tip scheduled ahead of exam week." },
+        { day: "Friday", series: "Exam Buffer Quantmeme", format: "Scheduled Meme Post", owner: "Social Media & Creative", desc: "Light-touch exam humor to maintain weekly Instagram consistency." }
+      ];
+      const list = cadenceMode === "regular" ? regularSlots : examSlots;
+      $("cadenceGrid").innerHTML = list.map(s => `
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold text-cyan-400">${s.day}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${s.format}</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">${s.series}</h3>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">${s.desc}</p>
+          <p class="text-[10px] font-semibold text-indigo-300 mt-2.5">Lead: ${s.owner}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      const filtered = getFilteredItems();
+      renderMacroGrid(filtered);
+      renderMasterTable(filtered);
+      renderKanban(filtered);
+      renderCadence();
+    }
+
+    // Modal Open/Close & Save
+    function openItemModal(item = null, defaultMonth = "Dec 2026") {
+      $("itemModal").classList.remove("hidden");
+      $("itemModal").classList.add("flex");
+      if (item) {
+        $("itemModalTitle").textContent = "Edit Calendar Deliverable";
+        $("itemId").value = item.id;
+        $("itemMonth").value = item.month;
+        $("itemDate").value = item.date || "";
+        $("itemTitle").value = item.title;
+        $("itemPillar").value = item.pillar;
+        $("itemFormat").value = item.format;
+        $("itemVertical").value = item.vertical;
+        $("itemStatus").value = item.status;
+        $("itemNotes").value = item.notes || "";
+        $("deleteItemBtn").classList.remove("hidden");
+      } else {
+        $("itemModalTitle").textContent = "Add Calendar Deliverable";
+        $("itemId").value = "";
+        $("itemMonth").value = defaultMonth;
+        $("itemDate").value = new Date().toISOString().slice(0, 10);
+        $("itemTitle").value = "";
+        $("itemPillar").value = "QuantHack";
+        $("itemFormat").value = "Instagram Reel";
+        $("itemVertical").value = memberProfile?.vertical || "Social Media & Creative";
+        $("itemStatus").value = "Ideation";
+        $("itemNotes").value = "";
+        $("deleteItemBtn").classList.add("hidden");
+      }
+    }
+
+    function closeItemModal() {
+      $("itemModal").classList.add("hidden");
+      $("itemModal").classList.remove("flex");
+    }
+
+    $("openAddBtn").addEventListener("click", () => openItemModal(null));
+    $("closeItemModal").addEventListener("click", closeItemModal);
+    $("cancelItemBtn").addEventListener("click", closeItemModal);
+
+    $("itemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("itemId").value || `item_${Date.now()}`;
+      const payload = {
+        id,
+        month: $("itemMonth").value,
+        date: $("itemDate").value,
+        title: $("itemTitle").value.trim(),
+        pillar: $("itemPillar").value,
+        format: $("itemFormat").value,
+        vertical: $("itemVertical").value,
+        status: $("itemStatus").value,
+        notes: $("itemNotes").value.trim(),
+        updatedBy: memberProfile ? `${memberProfile.name} (${memberProfile.vertical})` : "Quantinuum Member"
+      };
+      closeItemModal();
+      try {
+        await setDoc(doc(db, COLLECTION_NAME, id), payload);
+      } catch (err) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx >= 0) items[idx] = payload; else items.push(payload);
+        localStorage.setItem("quantinuum_backup_items", JSON.stringify(items));
+        renderAll();
+      }
+    });
+
+    $("deleteItemBtn").addEventListener("click", async () => {
+      const id = $("itemId").value;
+      if (!id) return;
+      closeItemModal();
+      try {
+        await deleteDoc(doc(db, COLLECTION_NAME, id));
+      } catch (err) {
+        items = items.filter(i => i.id !== id);
+        localStorage.setItem("quantinuum_backup_items", JSON.stringify(items));
+        renderAll();
+      }
+    });
+
+    // Delegated Clicks & Inline Status Updates
+    document.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-add-month]");
+      if (addBtn) {
+        openItemModal(null, addBtn.dataset.addMonth);
+        return;
+      }
+      const editCard = e.target.closest("[data-edit-id]");
+      if (editCard) {
+        const found = items.find(i => i.id === editCard.dataset.editId);
+        if (found) openItemModal(found);
+      }
+    });
+
+    document.addEventListener("change", async (e) => {
+      if (e.target.matches("[data-status-id]")) {
+        const id = e.target.dataset.statusId;
+        const newStatus = e.target.value;
+        const found = items.find(i => i.id === id);
+        if (!found) return;
+        const updated = {
+          ...found,
+          status: newStatus,
+          updatedBy: memberProfile ? `${memberProfile.name} (${memberProfile.vertical})` : found.updatedBy
+        };
+        try {
+          await setDoc(doc(db, COLLECTION_NAME, id), updated);
+        } catch (err) {
+          found.status = newStatus;
+          renderAll();
+        }
+      }
+    });
+
+    // View Tabs & Filters
+    document.querySelectorAll(".view-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentView = btn.dataset.view;
+        document.querySelectorAll(".view-tab").forEach(b => {
+          b.className = b.dataset.view === currentView
+            ? "view-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-white"
+            : "view-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+        });
+        ["macro", "table", "kanban", "playbooks"].forEach(v => {
+          $(`view-${v}`).classList.toggle("hidden", v !== currentView);
+        });
+      });
+    });
+
+    $("filterVertical").addEventListener("change", renderAll);
+    $("filterPillar").addEventListener("change", renderAll);
+    $("searchInput").addEventListener("input", renderAll);
+
+    $("cadenceRegularBtn").addEventListener("click", () => {
+      cadenceMode = "regular";
+      $("cadenceRegularBtn").className = "px-3 py-1 rounded-lg text-xs font-bold bg-indigo-500 text-white";
+      $("cadenceExamBtn").className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+      renderCadence();
+    });
+    $("cadenceExamBtn").addEventListener("click", () => {
+      cadenceMode = "exam";
+      $("cadenceExamBtn").className = "px-3 py-1 rounded-lg text-xs font-bold bg-indigo-500 text-white";
+      $("cadenceRegularBtn").className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+      renderCadence();
+    });
+
+    // CSV Export
+    $("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Month", "Date", "Title", "Series", "Format", "Vertical", "Status", "Notes", "UpdatedBy"];
+      const rows = getFilteredItems().map(i => [i.month, i.date, i.title, i.pillar, i.format, i.vertical, i.status, i.notes || "", i.updatedBy || ""].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Quantinuum_Calendar_2026_2027.csv";
+      a.click();
+    });
+
+    // Share Modal
+    $("openShareBtn").addEventListener("click", () => {
+      const url = window.location.href;
+      $("shareUrlInput").value = url;
+      $("waMessageText").textContent = `Hey Quantinuum team! Here is our live 12-Month Content & Event Calendar workspace: ${url} — Open the link, select your vertical (Social Media & Creative, Events & Outreach, or Editorial), and update your deliverables directly.`;
+      $("shareModal").classList.remove("hidden");
+      $("shareModal").classList.add("flex");
+    });
+    $("closeShareModal").addEventListener("click", () => {
+      $("shareModal").classList.add("hidden");
+      $("shareModal").classList.remove("flex");
+    });
+    $("copyUrlBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText($("shareUrlInput").value);
+      $("copyUrlBtn").textContent = "Copied!";
+      setTimeout(() => ($("copyUrlBtn").textContent = "Copy Link"), 1800);
+    });
+    $("copyWaBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText($("waMessageText").textContent);
+      $("copyWaBtn").textContent = "Copied!";
+      setTimeout(() => ($("copyWaBtn").textContent = "Copy Text"), 1800);
+    });
+
+    // Boot
+    updateProfileUI();
+    initRealtimeSync();
+  </script>
+</body>
+</html>
